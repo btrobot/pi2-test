@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+*.egg
+
+# Models (large files)
+models/data/
+
+# Runtime data
+data/history/
+data/recordings/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Environment
+.env
+.env.local
+
+# Logs (keep structure, ignore content)
+production/session-logs/*.jsonl
+production/session-logs/session-log.md
+
+# Session state (regenerated per session)
+production/session-state/active.md
+
+# OMC state
+.omc/state/
+.omc/logs/
+.claude/memory/
+.claude/settings.local.json
+docs/
