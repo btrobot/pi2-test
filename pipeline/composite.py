@@ -3,13 +3,13 @@
 # 1. Standard library
 import logging
 import time
-from pathlib import Path
 
 # 2. Local
 from audio import record, play, AudioError
 from models.asr import ASREngine, ASRError
 from models.mt import MTEngine, TranslationError
 from models.tts import TTSEngine, TTSError
+from pipeline._utils import make_output_path
 
 logger = logging.getLogger(__name__)
 
@@ -37,9 +37,7 @@ def run_mt_tts(text: str, source_lang: str, target_lang: str, config: dict) -> d
         en_model_path=tts_cfg["en_model_path"],
     )
 
-    recordings_dir = Path(storage_cfg["recordings_dir"])
-    recordings_dir.mkdir(parents=True, exist_ok=True)
-    output_path = str(recordings_dir / f"mt_tts_{int(time.time())}.wav")
+    output_path = make_output_path(storage_cfg, "mt_tts")
 
     result: dict = {"source_text": text, "translated_text": None, "audio_path": None}
     start = time.monotonic()
@@ -98,9 +96,7 @@ def run_asr_mt(source_lang: str, target_lang: str, config: dict) -> dict:
     )
     mt_engine = MTEngine()
 
-    recordings_dir = Path(storage_cfg["recordings_dir"])
-    recordings_dir.mkdir(parents=True, exist_ok=True)
-    audio_path = str(recordings_dir / f"asr_mt_{int(time.time())}.wav")
+    audio_path = make_output_path(storage_cfg, "asr_mt")
 
     result: dict = {"source_text": None, "translated_text": None, "audio_path": None}
     start = time.monotonic()

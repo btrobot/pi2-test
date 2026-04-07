@@ -3,12 +3,12 @@
 # 1. Standard library
 import logging
 import time
-from pathlib import Path
 
 # 2. Local
 from audio import record, play, AudioError
 from models.asr import ASREngine, ASRError
 from models.tts import TTSEngine, TTSError
+from pipeline._utils import make_output_path
 
 logger = logging.getLogger(__name__)
 
@@ -34,9 +34,7 @@ def run_tts(text: str, lang: str, config: dict) -> dict:
         en_model_path=tts_cfg["en_model_path"],
     )
 
-    recordings_dir = Path(storage_cfg["recordings_dir"])
-    recordings_dir.mkdir(parents=True, exist_ok=True)
-    output_path = str(recordings_dir / f"tts_{int(time.time())}.wav")
+    output_path = make_output_path(storage_cfg, "tts")
 
     start = time.monotonic()
     try:
@@ -71,9 +69,7 @@ def run_asr(lang: str, config: dict) -> dict:
         en_model_path=asr_cfg["en_model_path"],
     )
 
-    recordings_dir = Path(storage_cfg["recordings_dir"])
-    recordings_dir.mkdir(parents=True, exist_ok=True)
-    audio_path = str(recordings_dir / f"asr_{int(time.time())}.wav")
+    audio_path = make_output_path(storage_cfg, "asr")
 
     start = time.monotonic()
     recorded_path = None
