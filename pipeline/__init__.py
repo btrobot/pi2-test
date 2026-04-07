@@ -13,6 +13,8 @@ logger = logging.getLogger(__name__)
 
 _VALID_MODES = {"tts", "asr", "mt_tts", "asr_mt"}
 
+_history_cache: dict[str, HistoryManager] = {}
+
 
 def run_pipeline(mode: str, config: dict, **kwargs: Any) -> dict:
     """统一管线入口，自动路由到对应管线并保存历史记录。
@@ -117,11 +119,14 @@ def _save_history(
 ) -> None:
     """保存历史记录，失败时仅记录日志，不影响主流程。"""
     storage_cfg = config["storage"]
+    cache_key = storage_cfg["history_dir"]
     try:
-        manager = HistoryManager(
-            history_dir=storage_cfg["history_dir"],
-            max_records=storage_cfg["max_history"],
-        )
+        if cache_key not in _history_cache:
+            _history_cache[cache_key] = HistoryManager(
+                history_dir=storage_cfg["history_dir"],
+                max_records=storage_cfg["max_history"],
+            )
+        manager = _history_cache[cache_key]
         record = manager.add_record(
             record_type=record_type,
             source_lang=source_lang,

@@ -1,9 +1,13 @@
 """Flask 应用工厂 — Pi5 离线翻译系统 HTTP 服务"""
 
 import logging
+import os
+import tempfile
 from typing import Any
 
 from flask import Flask, Response, jsonify, render_template, request
+
+from storage.recordings import RecordingManager
 
 logger = logging.getLogger(__name__)
 
@@ -85,9 +89,7 @@ def create_app(config: dict[str, Any]) -> Flask:
     def record() -> tuple[Response, int]:
         try:
             cfg = app.config["APP_CONFIG"]
-            import tempfile
             from audio import record as audio_record
-            from storage.recordings import RecordingManager
 
             storage_cfg = cfg["storage"]
             with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as tmp:
@@ -97,8 +99,7 @@ def create_app(config: dict[str, Any]) -> Flask:
             mgr = RecordingManager(storage_cfg["recordings_dir"], storage_cfg["max_recordings"])
             rec = mgr.save_recording(tmp_path)
             try:
-                import os as _os
-                _os.unlink(tmp_path)
+                os.unlink(tmp_path)
             except OSError:
                 pass
             return jsonify({"message": "录音完成", "recording": rec}), 200

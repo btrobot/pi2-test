@@ -45,7 +45,7 @@ class RecordingManager:
                 frames = wf.getnframes()
                 rate = wf.getframerate()
                 return frames / rate if rate > 0 else 0.0
-        except Exception:
+        except (wave.Error, OSError):
             return 0.0
 
     def save_recording(self, wav_path: str) -> dict[str, Any]:
