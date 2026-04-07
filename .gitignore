@@ -51,7 +51,10 @@ docs/init-req.md
 docs/material-gap-analysis.md
 docs/material-requirements.md
 docs/material-task-breakdown.md
-docs/sprint-*.md
+docs/sprint-plan-phase*.md
+docs/sprint-6-plan.md
+docs/sprint-plan-sprint5.md
 docs/system-architecture.md
-docs/task-breakdown-*.md
+docs/task-breakdown-cli-tool.md
+docs/task-breakdown-phase*.md
 docs/user-guide.md
