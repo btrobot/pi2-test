@@ -10,7 +10,7 @@
 
 | Sprint | 名称 | 目标 | 周期 |
 |--------|------|------|------|
-| Sprint 1 | 地基 | 项目骨架 + 硬件驱动 + 模型封装 | 第 1 周 |
+| Sprint 1 | 地基 | 项目骨架 + USB 音频 + 模型封装 | 第 1 周 |
 | Sprint 2 | 核心管线 | 4 条管线跑通 + 存储模块 | 第 2 周 |
 | Sprint 3 | 接口与交互 | API 导出 + CLI + Web UI | 第 3 周 |
 | Sprint 4 | 验收 | 系统集成测试 + 性能调优 + 缺陷修复 | 第 4 周 |
@@ -30,7 +30,7 @@
 | T-QA-01 测试框架 | QA Lead | T-INF-01 | S |
 | T-INF-03 环境安装脚本 | Embedded Engineer | T-INF-01 | M |
 | T-INF-02 模型下载脚本 | ML Engineer | T-INF-01 | M |
-| T-HW-01 ReSpeaker 驱动 | Embedded Engineer | T-INF-03 | L |
+| T-HW-01 USB 音频配置 | Embedded Engineer | T-INF-03 | S |
 | T-HW-02 音频采集 | Embedded Engineer | T-HW-01 | M |
 | T-HW-03 音频播放 | Embedded Engineer | T-HW-01 | S |
 | T-HW-04 音频统一接口 | Embedded Engineer | T-HW-02, T-HW-03 | S |
@@ -47,18 +47,18 @@
 第 1-2 天 (T-INF-01 完成后并行启动):
   Python Developer  → T-APP-01 (配置)
   QA Lead           → T-QA-01 (测试框架)
-  Embedded Engineer → T-INF-03 (环境脚本)
+  Embedded Engineer → T-INF-03 (环境脚本) → T-HW-01 (USB 音频配置, 快速完成)
   ML Engineer       → T-INF-02 (模型下载)
 
 第 2-4 天 (各自前置完成后):
-  Embedded Engineer → T-HW-01 → T-HW-02 + T-HW-03 → T-HW-04
+  Embedded Engineer → T-HW-02 + T-HW-03 → T-HW-04 (音频链路全通)
   ML Engineer       → T-ASR-01, T-MT-01, T-TTS-01 (三个模型封装可并行)
 ```
 
 ### 里程碑 M1: 底层模块就绪
 
 验收标准:
-- [ ] `arecord` / `aplay` 在 Pi5 上可见 ReSpeaker 声卡
+- [ ] USB 麦克风通过 `arecord -l` 可见
 - [ ] `audio.record()` 可录制 WAV 文件，`audio.play()` 可播放
 - [ ] `asr.recognize()` 可识别中英文音频并返回文本
 - [ ] `mt.translate()` 可完成中英互译
@@ -182,6 +182,7 @@ Sprint 2 结束时评估以下风险，如触发则启动缓解措施:
 | 任务 | 负责 | 依赖 | 复杂度 |
 |------|------|------|--------|
 | T-QA-05 系统集成测试 | QA Lead | T-APP-02, T-APP-03 | L |
+| T-HW-05 ReSpeaker 适配 (可选) | Embedded Engineer | T-HW-04 | L |
 | 缺陷修复 | 对应 Agent | T-QA-05 发现的问题 | 视情况 |
 | 性能调优 | ML Engineer + Embedded Engineer | T-QA-05 性能数据 | 视情况 |
 
@@ -225,7 +226,7 @@ Sprint 2 结束时评估以下风险，如触发则启动缓解措施:
 
 | Agent | Sprint 1 | Sprint 2 | Sprint 3 | Sprint 4 | 总任务 |
 |-------|----------|----------|----------|----------|--------|
-| Embedded Engineer | 5 任务 | - | - | 按需修复 | 5 |
+| Embedded Engineer | 5 任务 | - | - | T-HW-05 + 按需修复 | 6 |
 | ML Engineer | 4 任务 | - | - | 按需调优 | 4 |
 | Python Developer | 2 任务 | 6 任务 | 5 任务 | 按需修复 | 13 |
 | QA Lead | 1 任务 | 4 任务 | 2 任务 | 1 任务 | 8 |
@@ -240,16 +241,16 @@ Sprint 2 结束时评估以下风险，如触发则启动缓解措施:
 ## 关键路径
 
 ```
-T-INF-01 → T-INF-03 → T-HW-01 → T-HW-02 → T-HW-04 → T-PIP-01 → T-PIP-02 → T-PIP-03 → T-APP-02 → T-QA-05
-                                                              ↑
-T-INF-01 → T-INF-02 → T-ASR-01 ──────────────────────────────┘
-                     → T-MT-01 ───────────────────────────→ T-PIP-02
-                     → T-TTS-01 ──────────────────────────→ T-PIP-01
+T-INF-01 → T-INF-03 → T-HW-01 (USB, S) → T-HW-02 → T-HW-04 → T-PIP-01 → T-PIP-02 → T-PIP-03 → T-APP-02 → T-QA-05
+                                                                       ↑
+T-INF-01 → T-INF-02 → T-ASR-01 ───────────────────────────────────────┘
+                     → T-MT-01 ────────────────────────────────→ T-PIP-02
+                     → T-TTS-01 ───────────────────────────────→ T-PIP-01
 ```
 
 关键路径上的瓶颈:
-1. T-HW-01 (ReSpeaker 驱动) — 复杂度 L，且阻塞整个音频链路
-2. T-PIP-02 (组合管线) — 依赖所有模型模块和音频模块
+1. T-HW-01 已降级为 USB 音频配置 (S)，不再是瓶颈
+2. T-PIP-02 (组合管线) — 依赖所有模型模块和音频模块，是实际瓶颈
 3. T-QA-05 (系统测试) — 必须在 Pi5 实机上执行
 
-缓解: Sprint 1 中 Embedded Engineer 优先处理驱动任务；ML Engineer 的模型封装与驱动安装并行推进，互不阻塞。
+缓解: USB 麦克风先行，ReSpeaker 驱动 (T-HW-05) 后置为可选优化任务，不阻塞主流程。Sprint 1 中 Embedded Engineer 和 ML Engineer 完全并行推进。

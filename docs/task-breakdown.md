@@ -80,19 +80,19 @@
 
 ## 模块 2: 硬件/音频层
 
-### T-HW-01: ReSpeaker HAT V2 驱动安装与配置
+### T-HW-01: USB 麦克风音频配置
 
 | 属性 | 值 |
 |------|-----|
 | 负责 | Embedded Engineer |
-| 复杂度 | L |
+| 复杂度 | S |
 | 依赖 | T-INF-03 |
-| 产出 | `hardware/setup_respeaker.sh`、`hardware/asound.conf` |
+| 产出 | `hardware/asound.conf`、验证脚本 |
 
-- 编译安装 seeed-2mic-voicecard 驱动
-- 配置 `/boot/config.txt` 加载 dtoverlay
-- 编写 ALSA 配置文件 (默认声卡、采样率、通道)
+- 配置 ALSA 使用 USB 麦克风作为默认输入设备
+- 编写 `hardware/asound.conf` (默认声卡、采样率、通道)
 - 验证 `arecord -l` 和 `aplay -l` 可见设备
+- 录制 5 秒测试音频并回放验证
 
 ### T-HW-02: 音频采集模块
 
@@ -105,6 +105,7 @@
 
 - 使用 pyalsaaudio 实现麦克风录音
 - 参数: 16kHz, 16-bit, Mono
+- 设备名通过配置文件指定（便于后续切换 ReSpeaker）
 - 支持指定最大时长 (默认 180 秒)
 - 支持手动停止 (线程安全的 stop flag)
 - 输出 WAV 文件到指定路径
@@ -135,6 +136,21 @@
 - 导出 `record(max_duration, output_path)` 和 `play(audio_path)` 两个公共函数
 - 类型注解完整
 - 统一异常类型 `AudioError`
+
+### T-HW-05: ReSpeaker HAT V2 驱动适配 (可选优化)
+
+| 属性 | 值 |
+|------|-----|
+| 负责 | Embedded Engineer |
+| 复杂度 | L |
+| 依赖 | T-HW-04 |
+| 产出 | `hardware/setup_respeaker.sh` |
+
+- 编译安装 seeed-2mic-voicecard 驱动
+- 配置 `/boot/config.txt` 加载 dtoverlay
+- 更新 ALSA 配置切换到 ReSpeaker 声卡
+- 验证音频采集/播放模块无需代码改动即可工作（仅改配置）
+- 此任务不阻塞主流程，可在 Sprint 3/4 执行
 
 ---
 
@@ -509,15 +525,15 @@
 ```
 T-INF-01 (项目骨架)
   ├── T-INF-02 (模型下载) ──> T-ASR-01, T-MT-01, T-TTS-01
-  ├── T-INF-03 (环境安装) ──> T-HW-01 (驱动)
+  ├── T-INF-03 (环境安装) ──> T-HW-01 (USB 音频配置)
   ├── T-STR-01, T-STR-02 (存储)
   ├── T-API-01 (Flask)
   ├── T-APP-01 (配置)
   └── T-QA-01 (测试框架)
 
-T-HW-01 (驱动)
+T-HW-01 (USB 音频配置, S)
   ├── T-HW-02 (采集) ─┐
-  └── T-HW-03 (播放) ─┴── T-HW-04 (音频接口)
+  └── T-HW-03 (播放) ─┴── T-HW-04 (音频接口) ──> T-HW-05 (ReSpeaker 适配, 可选)
 
 T-ASR-01 ─┐
 T-TTS-01 ─┼── T-PIP-01 (单模块管线)
@@ -539,8 +555,8 @@ T-APP-02 + T-APP-03 ──> T-QA-05 (系统测试)
 
 | 负责 Agent | 任务数 | S | M | L |
 |-----------|--------|---|---|---|
-| Embedded Engineer | 5 | 2 | 2 | 1 |
+| Embedded Engineer | 6 | 3 | 2 | 1 |
 | ML Engineer | 4 | 0 | 4 | 0 |
 | Python Developer | 12 | 4 | 7 | 1 |
 | QA Lead | 7 | 1 | 4 | 2 |
-| **合计** | **28** | **7** | **17** | **4** |
+| **合计** | **29** | **8** | **17** | **4** |
