@@ -96,6 +96,11 @@ def create_app(config: dict[str, Any]) -> Flask:
             audio_record(output_path=tmp_path, device=cfg["audio"]["device"])
             mgr = RecordingManager(storage_cfg["recordings_dir"], storage_cfg["max_recordings"])
             rec = mgr.save_recording(tmp_path)
+            try:
+                import os as _os
+                _os.unlink(tmp_path)
+            except OSError:
+                pass
             return jsonify({"message": "录音完成", "recording": rec}), 200
         except Exception as e:
             logger.error("录音失败: error=%s", str(e))

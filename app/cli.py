@@ -1,4 +1,8 @@
-"""CLI 交互菜单 — 6 种模式 (FR-01~06)"""
+"""CLI 交互菜单 — 6 种模式 (FR-01~06)
+
+NOTE: print() is intentional in this module — CLI user-facing output, not logging.
+Diagnostic/debug output uses logger. This is an approved exemption from python-coding-rules.
+"""
 
 # 1. Standard library
 import logging
