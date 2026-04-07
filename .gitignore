@@ -37,6 +37,21 @@ production/session-state/active.md
 # OMC state
 .omc/state/
 .omc/logs/
-.claude/memory/
-.claude/settings.local.json
-docs/
+# Old DewuGoJin docs (keep new Pi5 docs)
+docs/adr/
+docs/ai-doc-system-spec.md
+docs/api-reference.md
+docs/chat-req.md
+docs/data-model.md
+docs/dev-guide.md
+docs/doc-checklist.md
+docs/documentation-strategy.md
+docs/domain-model-analysis.md
+docs/init-req.md
+docs/material-gap-analysis.md
+docs/material-requirements.md
+docs/material-task-breakdown.md
+docs/sprint-*.md
+docs/system-architecture.md
+docs/task-breakdown-*.md
+docs/user-guide.md
