@@ -58,3 +58,6 @@ docs/system-architecture.md
 docs/task-breakdown-cli-tool.md
 docs/task-breakdown-phase*.md
 docs/user-guide.md
+.claude/memory/
+.claude/settings.local.json
+.claude/skills/security-scan/
